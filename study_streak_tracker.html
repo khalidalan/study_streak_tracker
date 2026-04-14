@@ -1,0 +1,340 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Cairo:wght@400;600;700&display=swap');
+
+  /* الألوان الجديدة - Dark Mode */
+  :root {
+    --bg-main: #121212;
+    --bg-card: #1e1e1e;
+    --bg-success: #1b2e25;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --border-color: #333333;
+    --accent-color: #2ecc71;
+    --accent-orange: #ff9f43;
+  }
+
+body{
+background-color: var(--bg-main);
+}
+
+  .tracker-root {
+    font-family: 'Cairo', sans-serif;
+    padding: 2rem 1.5rem;
+    max-width: 520px;
+    margin: 0 auto;
+    direction: rtl;
+    color: var(--text-primary);
+  }
+
+  .tracker-title {
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    text-align: center;
+    margin: 0 0 2rem;
+    font-weight: 400;
+  }
+
+  .lang-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lang-card:hover { 
+    border-color: #444;
+    transform: translateY(-2px);
+  }
+
+  .lang-card.done {
+    border-color: var(--accent-color);
+    background: var(--bg-success);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .lang-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lang-icon {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .lang-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .lang-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .checkbox-ring {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .done .checkbox-ring {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+  }
+
+  .checkmark {
+    width: 14px;
+    height: 14px;
+    display: none;
+  }
+
+  .done .checkmark { display: block; }
+
+  .streak-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .streak-num {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .streak-unit {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .today-tag {
+    font-size: 11px;
+    background: rgba(46, 204, 113, 0.2);
+    color: var(--accent-color);
+    border-radius: 6px;
+    padding: 2px 10px;
+    margin-right: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .done .today-tag { opacity: 1; }
+
+  .fire-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-orange);
+    margin-left: 6px;
+    vertical-align: middle;
+    box-shadow: 0 0 8px var(--accent-orange);
+    opacity: 0.4;
+  }
+
+  .done .fire-dot { opacity: 1; }
+
+  .total-bar {
+    background: #1a1a1a;
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border: 1px solid #252525;
+  }
+
+  .total-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .total-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-color);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #555;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .reset-btn {
+    font-size: 12px;
+    color: #666;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    font-family: 'Cairo', sans-serif;
+    margin-top: 1rem;
+    display: block;
+    text-align: center;
+    width: 100%;
+    transition: color 0.2s;
+  }
+
+  .reset-btn:hover { color: #e74c3c; }
+</style>
+
+<div class="tracker-root">
+  <p class="tracker-title">سجّل يومك — استمر في التقدم 🚀</p>
+
+  <div class="total-bar">
+    <span class="total-label">آخر مرة ذاكرت فيها:</span>
+    <span class="total-val" id="last-date">—</span>
+  </div>
+
+  <div class="lang-card" id="card-en" onclick="toggle('en')">
+    <div class="card-top">
+      <div class="lang-label">
+        <span class="lang-icon">🇬🇧</span>
+        <div>
+          <div class="lang-name">English <span class="fire-dot"></span></div>
+          <div class="lang-sub">اللغة الإنجليزية</div>
+        </div>
+      </div>
+      <div class="checkbox-ring" id="check-en">
+        <svg class="checkmark" viewBox="0 0 12 12" fill="none">
+          <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="streak-row">
+      <span class="streak-num" id="streak-en">62</span>
+      <span class="streak-unit">يوم متتالي</span>
+      <span class="today-tag" id="tag-en">تم اليوم ✓</span>
+    </div>
+  </div>
+
+  <div class="lang-card" id="card-ja" onclick="toggle('ja')">
+    <div class="card-top">
+      <div class="lang-label">
+        <span class="lang-icon">🇯🇵</span>
+        <div>
+          <div class="lang-name">日本語 <span class="fire-dot"></span></div>
+          <div class="lang-sub">اللغة اليابانية</div>
+        </div>
+      </div>
+      <div class="checkbox-ring" id="check-ja">
+        <svg class="checkmark" viewBox="0 0 12 12" fill="none">
+          <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="streak-row">
+      <span class="streak-num" id="streak-ja">43</span>
+      <span class="streak-unit">يوم متتالي</span>
+      <span class="today-tag" id="tag-ja">تم اليوم ✓</span>
+    </div>
+  </div>
+
+  <p class="hint">يتم حفظ التقدم تلقائياً في المتصفح</p>
+  <button class="reset-btn" onclick="resetToday()">تراجع عن تسجيل اليوم</button>
+</div>
+
+<script>
+// الكود البرمجي يظل كما هو لضمان الفاعلية
+const BASE = { en: 62, ja: 43 };
+const KEY = 'khalid_streaks_v2';
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+
+function save(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function render() {
+  const data = load();
+  const today = todayStr();
+  ['en', 'ja'].forEach(lang => {
+    const streak = data[lang]?.streak ?? BASE[lang];
+    const doneToday = data[lang]?.lastDate === today;
+    document.getElementById('streak-' + lang).textContent = streak;
+    document.getElementById('card-' + lang).classList.toggle('done', doneToday);
+  });
+  const dates = ['en', 'ja'].map(l => data[l]?.lastDate).filter(Boolean);
+  if (dates.length) {
+    const latest = dates.sort().reverse()[0];
+    const [y, m, d] = latest.split('-');
+    document.getElementById('last-date').textContent = `${d}/${m}/${y}`;
+  }
+}
+
+function toggle(lang) {
+  const data = load();
+  const today = todayStr();
+  if (!data[lang]) data[lang] = { streak: BASE[lang], lastDate: null };
+  const entry = data[lang];
+
+  if (entry.lastDate === today) {
+    entry.streak = Math.max(BASE[lang], entry.streak - 1);
+    entry.lastDate = null;
+  } else {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = `${yesterday.getFullYear()}-${yesterday.getMonth()+1}-${yesterday.getDate()}`;
+    if (entry.lastDate === yStr || entry.lastDate === null) {
+      entry.streak = entry.streak + 1;
+    } else {
+      entry.streak = BASE[lang] + 1;
+    }
+    entry.lastDate = today;
+  }
+  save(data);
+  render();
+}
+
+function resetToday() {
+  if(confirm("هل تريد إلغاء تسجيل النهاردة؟")) {
+    const data = load();
+    const today = todayStr();
+    ['en', 'ja'].forEach(lang => {
+      if (data[lang]?.lastDate === today) {
+        data[lang].streak = Math.max(BASE[lang], data[lang].streak - 1);
+        data[lang].lastDate = null;
+      }
+    });
+    save(data);
+    render();
+  }
+}
+
+render();
+</script>
